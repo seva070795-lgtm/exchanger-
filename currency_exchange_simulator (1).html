@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Обменник валют — RUB / USDT → THB</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 12px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--card-light);
+      color: var(--text);
+    }
+
+    .rate-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .rate-box span.label {
+      color: var(--muted);
+    }
+
+    .rate-box span.value {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      padding: 14px 70px 14px 14px;
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--accent);
+    }
+
+    .currency-tag {
+      position: absolute;
+      right: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .quick-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .quick-btn:hover {
+      background: var(--card-light);
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(139, 92, 246, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .result-box .res-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .result-box .res-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--card-light);
+      color: var(--text);
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Карточка WB Банк */
+    .wb-card {
+      background: linear-gradient(135deg, #cb11ab, #ff0099);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(203, 17, 171, 0.35);
+    }
+
+    .wb-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .wb-logo {
+      background: #fff;
+      color: #cb11ab;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: -0.5px;
+    }
+
+    .wb-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Карточка Ethereum ERC20 */
+    .eth-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(98, 126, 234, 0.4);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .eth-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .eth-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #627eea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .eth-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .eth-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qr-wrap {
+      background: #fff;
+      padding: 10px;
+      border-radius: 14px;
+      width: 164px;
+      height: 164px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-wrap img {
+      width: 144px;
+      height: 144px;
+      display: block;
+    }
+
+    .req-row {
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .req-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .req-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .req-info small {
+      display: block;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 2px;
+    }
+
+    .req-info strong {
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      word-break: break-all;
+      display: block;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-line span:first-child {
+      color: var(--muted);
+    }
+
+    .summary-line span:last-child {
+      font-weight: 700;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Обменник THB</h1>
+      <span class="badge">Онлайн</span>
+    </div>
+
+    <!-- Экран 1: Калькулятор -->
+    <div id="screen-calc" class="screen active">
+      <div class="tabs">
+        <button class="tab active" data-mode="RUB" onclick="setMode('RUB')">RUB → THB</button>
+        <button class="tab" data-mode="USDT" onclick="setMode('USDT')">USDT → THB</button>
+      </div>
+
+      <div class="rate-box">
+        <span class="label">Актуальный курс</span>
+        <span class="value" id="rate-display">1 THB = 2.65 RUB</span>
+      </div>
+
+      <div class="input-group">
+        <label id="input-label">Отдаёте (RUB)</label>
+        <div class="input-wrap">
+          <input type="number" id="amount-input" value="10000" min="0" step="any" oninput="calculate()" />
+          <span class="currency-tag" id="currency-tag">RUB</span>
+        </div>
+      </div>
+
+      <div class="quick-amounts" id="quick-amounts"></div>
+
+      <div class="result-box">
+        <div class="res-label">Вы получаете</div>
+        <div class="res-value" id="result-display">3 773.58 THB</div>
+      </div>
+
+      <button class="btn-primary" onclick="goToPayment()">Обменять</button>
+    </div>
+
+    <!-- Экран 2: Реквизиты -->
+    <div id="screen-pay" class="screen">
+      <!-- Блок для RUB (WB Банк) -->
+      <div id="pay-rub-block" class="wb-card" style="display: none;">
+        <div class="wb-header">
+          <div class="wb-logo">wb</div>
+          <div class="wb-title">WB Банк</div>
+        </div>
+        <div class="req-row">
+          <div class="req-info">
+            <small>Номер для перевода (СБП)</small>
+            <strong>+79962670795</strong>
+          </div>
+          <button class="copy-btn" onclick="copyText('+79962670795', this)">Копировать</button>
+        </div>
+        <div class="req-row">
+          <div class="req-info">
+            <small>Банк получателя</small>
+            <strong>WB Банк</strong>
+          </div>
+          <button class="copy-btn" onclick="copyText('WB Банк', this)">Копировать</button>
+        </div>
+      </div>
+
+      <!-- Блок для USDT (Ethereum ERC20) -->
+      <div id="pay-usdt-block" class="eth-card" style="display: none;">
+        <div class="eth-header">
+          <div class="eth-icon">
+            <svg width="20" height="20" viewBox="0 0 256 417" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M127.961 0L125.166 9.5V285.168L127.961 287.958L255.923 212.32L127.961 0Z" fill="#fff" fill-opacity="0.8"/>
+              <path d="M127.962 0L0 212.32L127.962 287.959V154.158V0Z" fill="#fff"/>
+              <path d="M127.961 312.187L126.386 314.107V412.306L127.961 416.905L255.999 236.587L127.961 312.187Z" fill="#fff" fill-opacity="0.8"/>
+              <path d="M127.962 416.905V312.187L0 236.587L127.962 416.905Z" fill="#fff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="eth-title">Ethereum</div>
+            <div class="eth-sub">Сеть: ERC20</div>
+          </div>
+        </div>
+
+        <div class="qr-wrap">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=0x4a0dA8ba0fF877dA1C30BDDB62Df20c14626Ea95" alt="QR-код для пополнения USDT ERC20" />
+        </div>
+
+        <div class="req-row">
+          <div class="req-info">
+            <small>Адрес кошелька (USDT ERC20)</small>
+            <strong>0x4a0dA8ba0fF877dA1C30BDDB62Df20c14626Ea95</strong>
+          </div>
+          <button class="copy-btn" onclick="copyText('0x4a0dA8ba0fF877dA1C30BDDB62Df20c14626Ea95', this)">Копировать</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <div class="summary-line">
+          <span>Отдаёте</span>
+          <span id="pay-give">10 000 RUB</span>
+        </div>
+        <div class="summary-line">
+          <span>Получаете</span>
+          <span id="pay-get">3 773.58 THB</span>
+        </div>
+        <div class="summary-line" style="border-bottom: none;">
+          <span>Курс</span>
+          <span id="pay-rate">2.65 RUB / THB</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="confirmPayment()">Я оплатил</button>
+      <button class="btn-secondary" onclick="goBack()">Назад</button>
+
+      <div class="status-msg" id="status-msg">
+        Заявка принята! Ожидайте подтверждения перевода.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    let mode = 'RUB';
+    const RATES = {
+      RUB: 2.65,
+      USDT: 33.2
+    };
+
+    const QUICK = {
+      RUB: [5000, 10000, 25000, 50000],
+      USDT: [100, 300, 500, 1000]
+    };
+
+    function formatNum(num) {
+      return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.mode === mode);
+      });
+
+      const input = document.getElementById('amount-input');
+      if (mode === 'RUB') {
+        document.getElementById('rate-display').textContent = '1 THB = 2.65 RUB';
+        document.getElementById('input-label').textContent = 'Отдаёте (RUB)';
+        document.getElementById('currency-tag').textContent = 'RUB';
+        input.value = 10000;
+      } else {
+        document.getElementById('rate-display').textContent = '1 USDT = 33.2 THB';
+        document.getElementById('input-label').textContent = 'Отдаёте (USDT)';
+        document.getElementById('currency-tag').textContent = 'USDT';
+        input.value = 300;
+      }
+
+      renderQuickButtons();
+      calculate();
+    }
+
+    function renderQuickButtons() {
+      const container = document.getElementById('quick-amounts');
+      container.innerHTML = '';
+      QUICK[mode].forEach(val => {
+        const btn = document.createElement('button');
+        btn.className = 'quick-btn';
+        btn.textContent = val.toLocaleString('ru-RU');
+        btn.onclick = () => {
+          document.getElementById('amount-input').value = val;
+          calculate();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function getResult(amount) {
+      if (!amount || amount <= 0) return 0;
+      return mode === 'RUB' ? amount / RATES.RUB : amount * RATES.USDT;
+    }
+
+    function calculate() {
+      const amount = parseFloat(document.getElementById('amount-input').value) || 0;
+      const thb = getResult(amount);
+      document.getElementById('result-display').textContent = `${formatNum(thb)} THB`;
+    }
+
+    function goToPayment() {
+      const amount = parseFloat(document.getElementById('amount-input').value) || 0;
+      if (amount <= 0) {
+        alert('Введите сумму больше нуля');
+        return;
+      }
+      const thb = getResult(amount);
+      document.getElementById('pay-give').textContent = `${amount.toLocaleString('ru-RU')} ${mode}`;
+      document.getElementById('pay-get').textContent = `${formatNum(thb)} THB`;
+      document.getElementById('pay-rate').textContent = mode === 'RUB' ? '2.65 RUB / THB' : '33.2 THB / USDT';
+      document.getElementById('status-msg').style.display = 'none';
+
+      document.getElementById('pay-rub-block').style.display = mode === 'RUB' ? 'block' : 'none';
+      document.getElementById('pay-usdt-block').style.display = mode === 'USDT' ? 'block' : 'none';
+
+      document.getElementById('screen-calc').classList.remove('active');
+      document.getElementById('screen-pay').classList.add('active');
+    }
+
+    function goBack() {
+      document.getElementById('screen-pay').classList.remove('active');
+      document.getElementById('screen-calc').classList.add('active');
+    }
+
+    function confirmPayment() {
+      document.getElementById('status-msg').style.display = 'block';
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Скопировано';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1500);
+      });
+    }
+
+    renderQuickButtons();
+    calculate();
+  </script>
+</body>
+</html>
