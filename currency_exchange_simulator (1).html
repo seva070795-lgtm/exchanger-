@@ -511,7 +511,7 @@
         </div>
         <div class="summary-line" style="border-bottom: none;">
           <span>Курс</span>
-          <span id="pay-rate">2.65 RUB / THB</span>
+          <span id="pay-rate">85 RUB / USDT</span>
         </div>
       </div>
 
@@ -532,7 +532,7 @@
 
     let mode = 'RUB';
     const RATES = {
-      RUB: 2.65,
+      RUB: 85
       USDT: 33.2
     };
 
@@ -553,7 +553,7 @@
 
       const input = document.getElementById('amount-input');
       if (mode === 'RUB') {
-        document.getElementById('rate-display').textContent = '1 THB = 2.65 RUB';
+        document.getElementById('rate-display').textContent = '1 USDT = 85 RUB';
         document.getElementById('input-label').textContent = 'Отдаёте (RUB)';
         document.getElementById('currency-tag').textContent = 'RUB';
         input.value = 10000;
@@ -603,10 +603,10 @@
       const thb = getResult(amount);
       document.getElementById('pay-give').textContent = `${amount.toLocaleString('ru-RU')} ${mode}`;
       document.getElementById('pay-get').textContent = `${formatNum(thb)} THB`;
-      document.getElementById('pay-rate').textContent = mode === 'RUB' ? '2.65 RUB / THB' : '33.2 THB / USDT';
+      document.getElementById('pay-rate').textContent = mode === 'RUB' ? '85 RUB / USDT' : '33.5 THB / USDT';
       document.getElementById('status-msg').style.display = 'none';
 
-      document.getElementById('pay-rub-block').style.display = mode === 'RUB' ? 'block' : 'none';
+      document.getElementById('pay-rub-block').style.display = mode === 'USDT' ? 'block' : 'none';
       document.getElementById('pay-usdt-block').style.display = mode === 'USDT' ? 'block' : 'none';
 
       document.getElementById('screen-calc').classList.remove('active');
