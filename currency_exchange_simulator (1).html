@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Обменник валют — RUB / USDT → THB</title>
+  <title>Обменник валют — RUB → USDT / USDT → THB</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -242,7 +242,6 @@
       display: block;
     }
 
-    /* Карточка WB Банк */
     .wb-card {
       background: linear-gradient(135deg, #cb11ab, #ff0099);
       border-radius: 16px;
@@ -274,7 +273,6 @@
       color: #fff;
     }
 
-    /* Карточка Ethereum ERC20 */
     .eth-card {
       background: linear-gradient(135deg, #1e293b, #0f172a);
       border: 1px solid rgba(98, 126, 234, 0.4);
@@ -412,20 +410,19 @@
 <body>
   <div class="app">
     <div class="header">
-      <h1>Обменник THB</h1>
+      <h1>Обменник</h1>
       <span class="badge">Онлайн</span>
     </div>
 
-    <!-- Экран 1: Калькулятор -->
     <div id="screen-calc" class="screen active">
       <div class="tabs">
-        <button class="tab active" data-mode="RUB" onclick="setMode('RUB')">RUB → THB</button>
+        <button class="tab active" data-mode="RUB" onclick="setMode('RUB')">RUB → USDT</button>
         <button class="tab" data-mode="USDT" onclick="setMode('USDT')">USDT → THB</button>
       </div>
 
       <div class="rate-box">
         <span class="label">Актуальный курс</span>
-        <span class="value" id="rate-display">1 THB = 2.65 RUB</span>
+        <span class="value" id="rate-display">1 USDT = 85 RUB</span>
       </div>
 
       <div class="input-group">
@@ -440,15 +437,13 @@
 
       <div class="result-box">
         <div class="res-label">Вы получаете</div>
-        <div class="res-value" id="result-display">3 773.58 THB</div>
+        <div class="res-value" id="result-display">117.65 USDT</div>
       </div>
 
       <button class="btn-primary" onclick="goToPayment()">Обменять</button>
     </div>
 
-    <!-- Экран 2: Реквизиты -->
     <div id="screen-pay" class="screen">
-      <!-- Блок для RUB (WB Банк) -->
       <div id="pay-rub-block" class="wb-card" style="display: none;">
         <div class="wb-header">
           <div class="wb-logo">wb</div>
@@ -470,7 +465,6 @@
         </div>
       </div>
 
-      <!-- Блок для USDT (Ethereum ERC20) -->
       <div id="pay-usdt-block" class="eth-card" style="display: none;">
         <div class="eth-header">
           <div class="eth-icon">
@@ -507,7 +501,7 @@
         </div>
         <div class="summary-line">
           <span>Получаете</span>
-          <span id="pay-get">3 773.58 THB</span>
+          <span id="pay-get">117.65 USDT</span>
         </div>
         <div class="summary-line" style="border-bottom: none;">
           <span>Курс</span>
@@ -532,8 +526,8 @@
 
     let mode = 'RUB';
     const RATES = {
-      RUB: 85
-      USDT: 33.2
+      RUB_TO_USDT: 85,
+      USDT_TO_THB: 33.2
     };
 
     const QUICK = {
@@ -543,6 +537,10 @@
 
     function formatNum(num) {
       return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getTargetCurrency() {
+      return mode === 'RUB' ? 'USDT' : 'THB';
     }
 
     function setMode(newMode) {
@@ -585,13 +583,13 @@
 
     function getResult(amount) {
       if (!amount || amount <= 0) return 0;
-      return mode === 'RUB' ? amount / RATES.RUB : amount * RATES.USDT;
+      return mode === 'RUB' ? amount / RATES.RUB_TO_USDT : amount * RATES.USDT_TO_THB;
     }
 
     function calculate() {
       const amount = parseFloat(document.getElementById('amount-input').value) || 0;
-      const thb = getResult(amount);
-      document.getElementById('result-display').textContent = `${formatNum(thb)} THB`;
+      const res = getResult(amount);
+      document.getElementById('result-display').textContent = `${formatNum(res)} ${getTargetCurrency()}`;
     }
 
     function goToPayment() {
@@ -600,13 +598,13 @@
         alert('Введите сумму больше нуля');
         return;
       }
-      const thb = getResult(amount);
+      const res = getResult(amount);
       document.getElementById('pay-give').textContent = `${amount.toLocaleString('ru-RU')} ${mode}`;
-      document.getElementById('pay-get').textContent = `${formatNum(thb)} THB`;
-      document.getElementById('pay-rate').textContent = mode === 'RUB' ? '85 RUB / USDT' : '33.5 THB / USDT';
+      document.getElementById('pay-get').textContent = `${formatNum(res)} ${getTargetCurrency()}`;
+      document.getElementById('pay-rate').textContent = mode === 'RUB' ? '85 RUB / USDT' : '33.2 THB / USDT';
       document.getElementById('status-msg').style.display = 'none';
 
-      document.getElementById('pay-rub-block').style.display = mode === 'USDT' ? 'block' : 'none';
+      document.getElementById('pay-rub-block').style.display = mode === 'RUB' ? 'block' : 'none';
       document.getElementById('pay-usdt-block').style.display = mode === 'USDT' ? 'block' : 'none';
 
       document.getElementById('screen-calc').classList.remove('active');
